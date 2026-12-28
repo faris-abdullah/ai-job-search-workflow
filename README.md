@@ -36,11 +36,23 @@ flowchart LR
 
 ---
 
+## What Documents Do You Need to Upload?
+
+You only need **1 required file** (and 1 optional sample) — both `.pdf` and `.docx` are automatically **gitignored** inside `templates/` so your personal files are never committed.
+
+| Document | Required? | Where to Put It | Why It's Used |
+| :--- | :--- | :--- | :--- |
+| **Base CV** (`.pdf` or `.docx`) | **Required** | Drop in `templates/` (e.g., `templates/base_cv.pdf`) or attach directly in your AI agent chat | Strict source of truth for your education, experience, projects, languages, and skills (**zero fabrication**). The agent extracts it into `templates/candidate_profile.md` & `templates/candidate_config.json`. |
+| **Sample Cover Letter** (`.pdf` or `.docx`) | **Recommended** *(Optional)* | Drop in `templates/` (e.g., `templates/base_cover_letter.pdf`) or attach in chat | Lets the agent match your exact writing tone, structure, and persuasive style for every new role. |
+| **Your Canva Templates** | **Not uploaded** *(Optional)* | Keep in your own Canva account | `generate_combined_doc.py` outputs a clean, table-free **combined Word `.docx`** (Tailored CV + Cover Letter) designed for fast copy-pasting directly into your own Canva layout. |
+
+---
+
 ## 5-Minute Quick Start
 
 ### 1. Clone & Install Python Dependencies
 ```bash
-git clone https://github.com/vibecodeabd/ai-job-search-workflow.git
+git clone https://github.com/abdullahfa25/ai-job-search-workflow.git
 cd ai-job-search-workflow
 python3 -m pip install -r requirements.txt
 ```
@@ -51,11 +63,12 @@ python3 scripts/setup.py
 ```
 This copies the `.example` templates into your local (gitignored) config files, initializes `job_tracker.xlsx`, and checks which optional CLIs (`blood-browser`, `gmail`, `gdrive`, `gsheets`) are available.
 
-### 3. Fill In Your Profile & Config
-Edit your local (gitignored) files in `templates/`:
-- `templates/candidate_profile.md` — your real education, experience, hard filters (hours, start date, base city, commute limit, remote policy, language rules).
-- `templates/candidate_config.json` — your static CV sections (projects, languages, technical skills) and commute column label.
-- `templates/workspace_config.json` *(optional)* — your Google Drive folder IDs and Google Sheet ID if using Google Workspace sync.
+### 3. Upload Your Base CV & Fill In Your Profile
+- Drop your **Base CV** (and optional **Sample Cover Letter**) into `templates/` (or attach them directly to your AI agent).
+- Populate your local (gitignored) config files in `templates/` (or ask the agent to fill them from your CV):
+  - `templates/candidate_profile.md` — your real education, experience, hard filters (hours, start date, base city, commute limit, remote policy, language rules).
+  - `templates/candidate_config.json` — your static CV sections (projects, languages, technical skills) and commute column label.
+  - `templates/workspace_config.json` *(optional)* — your Google Drive folder IDs and Google Sheet ID if using Google Workspace sync.
 
 ### 4. (Optional) Install Blood Browser for Fast Live ATS Verification
 Follow the official install instructions at [context-dot-dev/blood-browser](https://github.com/context-dot-dev/blood-browser), then test it:
@@ -69,8 +82,12 @@ python3 scripts/run_batch_example.py
 ```
 This generates a sample copy-paste `.docx` in `applications/` and logs a sample row in `job_tracker.xlsx` (running it twice verifies automatic deduplication).
 
-### 6. Connect Your AI Agent
-Open [`AGENT_PROMPT.md`](./AGENT_PROMPT.md), customize the placeholder profile/filters at the top if desired, and paste it into your AI coding agent (Antigravity, Claude Code, Cursor, etc.). From then on, just type:
+### 6. Connect Your AI Agent (Antigravity, Claude Code, Codex, Cursor)
+Open [`AGENT_PROMPT.md`](./AGENT_PROMPT.md) and paste it into your AI coding agent along with your attached **Base CV** (and optional Cover Letter).
+
+> **Fastest Path:** Right after cloning, you can simply paste `AGENT_PROMPT.md`, attach your CV, and tell the agent: *"Set up my profile from my CV, run `scripts/setup.py`, and run an update."*
+
+From then on, whenever you want a fresh run, just type:
 ```text
 run an update
 ```
