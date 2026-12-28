@@ -57,11 +57,15 @@ cd ai-job-search-workflow
 python3 -m pip install -r requirements.txt
 ```
 
-### 2. Initialize Your Local Workspace
+### 2. Initialize Your Local Workspace (Includes Blood Browser Auto-Install)
 ```bash
 python3 scripts/setup.py
 ```
-This copies the `.example` templates into your local (gitignored) config files, initializes `job_tracker.xlsx`, and checks which optional CLIs (`blood-browser`, `gmail`, `gdrive`, `gsheets`) are available.
+This automatically:
+- Copies the `.example` templates into your local (gitignored) config files
+- Initializes `job_tracker.xlsx`
+- **Automatically installs [Blood Browser](https://github.com/context-dot-dev/blood-browser)** for your OS/architecture (Linux x64/arm64 & macOS Apple Silicon) so fast parallel live ATS verification works out of the box *(pass `--skip-blood-browser` if you prefer to skip it)*
+- Checks which optional Google Workspace CLIs (`gmail`, `gdrive`, `gsheets`) are connected
 
 ### 3. Upload Your Base CV & Fill In Your Profile
 - Drop your **Base CV** (and optional **Sample Cover Letter**) into `templates/` (or attach them directly to your AI agent).
@@ -70,19 +74,13 @@ This copies the `.example` templates into your local (gitignored) config files, 
   - `templates/candidate_config.json` — your static CV sections (projects, languages, technical skills) and commute column label.
   - `templates/workspace_config.json` *(optional)* — your Google Drive folder IDs and Google Sheet ID if using Google Workspace sync.
 
-### 4. (Optional) Install Blood Browser for Fast Live ATS Verification
-Follow the official install instructions at [context-dot-dev/blood-browser](https://github.com/context-dot-dev/blood-browser), then test it:
-```bash
-python3 scripts/blood_scraper.py inspect "https://jobs.smartrecruiters.com/..."
-```
-
-### 5. Try the End-to-End Example Script
+### 4. Try the End-to-End Example Script
 ```bash
 python3 scripts/run_batch_example.py
 ```
 This generates a sample copy-paste `.docx` in `applications/` and logs a sample row in `job_tracker.xlsx` (running it twice verifies automatic deduplication).
 
-### 6. Open in Your AI Agent (Zero-Friction Auto-Onboarding)
+### 5. Open in Your AI Agent (Zero-Friction Auto-Onboarding)
 This repo includes [`AGENTS.md`](./AGENTS.md) (for **Codex** & compatible agents) and [`CLAUDE.md`](./CLAUDE.md) (for **Claude Code**), both pointing to [`AGENT_PROMPT.md`](./AGENT_PROMPT.md).
 
 > **Automatic Setup:** The moment you open this repo in **Claude Code**, **Codex**, or **Antigravity** and say *"hello"* or *"let's get started"*, the agent automatically detects that your profile isn't configured yet, runs `scripts/setup.py`, and **prompts you to upload your Base CV, optional Cover Letter, and job filters**—no manual JSON editing required.

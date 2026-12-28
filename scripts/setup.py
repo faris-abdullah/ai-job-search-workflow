@@ -3,12 +3,16 @@
 One-command workspace bootstrapper for ai-job-search-workflow.
 - Copies templates/*.example.* to active local (gitignored) config files if missing.
 - Initializes an empty local job_tracker.xlsx.
-- Checks availability of optional CLIs (blood-browser, gmail, gdrive, gsheets).
+- Automatically installs Blood Browser (for fast parallel live ATS verification) if not already installed.
+- Checks availability of optional Google Workspace CLIs (gmail, gdrive, gsheets).
 """
 
 from __future__ import annotations
 
+import argparse
+import platform
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,8 +29,62 @@ EXAMPLE_PAIRS = [
     ("workspace_config.example.json", "workspace_config.json"),
 ]
 
+BLOOD_INSTALL_URL = "https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh"
+
+
+def find_blood_browser() -> str | None:
+    found = shutil.which("blood-browser")
+    if found:
+        return found
+    local_bin = Path.home() / ".local" / "bin" / "blood-browser"
+    if local_bin.exists():
+        return str(local_bin)
+    return None
+
+
+def ensure_blood_browser(skip: bool = False) -> str | None:
+    existing = find_blood_browser()
+    if existing:
+        print(f"[READY]  Blood Browser already installed: {existing}")
+        return existing
+    if skip:
+        print("[SKIP]   Blood Browser auto-install skipped (--skip-blood-browser)")
+        return None
+
+    system = platform.system().lower()
+    if system not in {"linux", "darwin"}:
+        print(
+            "[WARN]   Automatic Blood Browser install supports Linux (x64/arm64) and macOS (Apple Silicon). "
+            "On Windows, use WSL or Docker: `docker run --rm ghcr.io/context-dot-dev/blood-browser`."
+        )
+        return None
+
+    print("[INSTALL] Installing Blood Browser (context-dot-dev/blood-browser)...")
+    try:
+        subprocess.run(
+            ["sh", "-c", f"curl -fsSL {BLOOD_INSTALL_URL} | sh"],
+            check=True,
+        )
+        installed = find_blood_browser()
+        if installed:
+            print(f"[READY]  Blood Browser installed: {installed}")
+        else:
+            print("[WARN]   Blood Browser installer finished, but binary was not found on PATH or ~/.local/bin.")
+        return installed
+    except Exception as exc:
+        print(f"[WARN]   Could not auto-install Blood Browser ({exc}). You can retry manually or use browser fallback.")
+        return None
+
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Bootstrap ai-job-search-workflow workspace")
+    parser.add_argument(
+        "--skip-blood-browser",
+        action="store_true",
+        help="Skip automatic Blood Browser installation",
+    )
+    args = parser.parse_args()
+
     print(f"Bootstrapping workspace in: {BASE_DIR}\n")
 
     for src_name, dst_name in EXAMPLE_PAIRS:
@@ -43,21 +101,18 @@ def main() -> None:
     tracker_path = tracker.init_tracker()
     print(f"[READY]  Local Excel tracker: {tracker_path}")
 
-    print("\nOptional CLI availability:")
-    for binary in ["blood-browser", "gmail", "gdrive", "gsheets"]:
+    ensure_blood_browser(skip=args.skip_blood_browser)
+
+    print("\nOptional Google Workspace CLI availability:")
+    for binary in ["gmail", "gdrive", "gsheets"]:
         found = shutil.which(binary)
-        if not found and binary == "blood-browser":
-            local_bin = Path.home() / ".local" / "bin" / "blood-browser"
-            if local_bin.exists():
-                found = str(local_bin)
-        status = f"OK ({found})" if found else "Not installed (optional)"
-        print(f"  - {binary:14s}: {status}")
+        status = f"OK ({found})" if found else "Not connected (optional — local Excel mode works without it)"
+        print(f"  - {binary:10s}: {status}")
 
     print("\nNext steps:")
-    print("  1. Edit templates/candidate_profile.md with your real profile & hard filters.")
-    print("  2. Edit templates/candidate_config.json with your static projects & skills.")
-    print("  3. (Optional) Add your Google Drive/Sheet IDs to templates/workspace_config.json.")
-    print("  4. Run `python3 scripts/run_batch_example.py` to test doc generation & deduplication.")
+    print("  1. Upload your Base CV into templates/ (or attach it directly to your AI agent).")
+    print("  2. Edit templates/candidate_profile.md & templates/candidate_config.json (or let the agent do it).")
+    print("  3. Run `python3 scripts/run_batch_example.py` to test doc generation & deduplication.")
 
 
 if __name__ == "__main__":

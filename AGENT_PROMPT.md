@@ -19,7 +19,7 @@ Before running any job search, check whether `templates/candidate_profile.md` an
 the placeholder `"Alex Sample"`).
 
 If either file is missing or still uses the example placeholder, **STOP and automatically onboard the user**:
-1. Run `python3 -m pip install -r requirements.txt` (if `openpyxl`/`python-docx` are missing) and `python3 scripts/setup.py`.
+1. Run `python3 -m pip install -r requirements.txt` (if `openpyxl`/`python-docx` are missing) and `python3 scripts/setup.py` (which copies the example templates, initializes `job_tracker.xlsx`, and automatically installs Blood Browser).
 2. Ask the user in one concise message to provide:
    - **Required:** Their **Base CV** (`.pdf` or `.docx` — attach in chat or drop into `templates/`).
    - **Optional (Recommended):** A **Sample Cover Letter** (`.pdf` or `.docx`) to match their tone and style.
