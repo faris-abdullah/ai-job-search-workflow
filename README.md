@@ -17,6 +17,9 @@ flowchart LR
     E --> H[scripts/tracker.py<br/>Local job_tracker.xlsx Fallback]
     F --> G
     F --> H
+    I[Gmail Recruiter Replies<br/>Confirmations / Interviews / Rejections] --> J[scripts/gmail_application_analyzer.py<br/>Classify & Safely Advance Status]
+    J --> G
+    J --> H
 ```
 
 ---
@@ -24,6 +27,7 @@ flowchart LR
 ## Key Features
 
 - **Gmail LinkedIn Job Alert Ingestion (`scripts/gmail_linkedin_alerts.py`):** Reads daily LinkedIn Job Alert emails (`from:jobalerts-noreply@linkedin.com`), parses `(Title, Company, Location, URL)`, and deduplicates automatically against your live Google Sheet or local `job_tracker.xlsx`.
+- **Gmail Application Reply & Status Analyzer (`scripts/gmail_application_analyzer.py`):** Scans Gmail (EN + DE) for application confirmations, interview invitations, assessments, offers, and rejections; matches them against tracked companies; and safely advances `Status` & appends timestamped `Notes` (dry-run by default; pass `--apply` to write, never downgrading higher statuses).
 - **Fast Parallel Live ATS Verification (`scripts/blood_scraper.py`):** Uses [Blood Browser](https://github.com/context-dot-dev/blood-browser) to check Workday, SmartRecruiters, Personio, Join.com, Greenhouse, Lever, Ashby, and direct corporate career sites in `0.5s–3s` per URL—filtering out expired postings and detecting remote/hours/language signals before you waste time applying.
 - **Copy-Paste Canva-Ready `.docx` Generator (`scripts/generate_combined_doc.py`):** Outputs **one clean Word document** per qualifying role (`Match Score >= 7`) with a page break separating the **Tailored CV** and **Tailored Cover Letter**. Keep chosen sections (e.g., Projects) **static** via `templates/candidate_config.json` while tailoring Summary, Education, Experience, and Skills per JD.
 - **Real-Time Google Sheets & Drive Sync (`scripts/sync_google_workspace.py`):** Uploads `.docx` files to Google Drive and appends new rows to your live Google Sheet with **3-attempt exponential backoff auto-retry**—never overwriting your manual `Status` or `Notes` edits.
@@ -92,6 +96,7 @@ ai-job-search-workflow/
     ├── setup.py                         # One-command workspace bootstrapper
     ├── blood_scraper.py                 # Parallel Blood Browser ATS verifier
     ├── gmail_linkedin_alerts.py         # LinkedIn Job Alerts email parser & deduplicator
+    ├── gmail_application_analyzer.py    # Recruiter reply & status tracker (EN/DE, dry-run/apply)
     ├── generate_combined_doc.py         # Copy-paste Canva-ready CV + Cover Letter .docx
     ├── tracker.py                       # Styled local job_tracker.xlsx manager
     ├── sync_google_workspace.py         # Google Drive + Sheets sync (3x auto-retry)

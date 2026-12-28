@@ -55,5 +55,6 @@ Every update run should cover **all three company tiers** within your commute li
 - **Automatic Fallback:** For heavy JavaScript SPAs where Blood Browser returns empty output, fall back to a full browser tool.
 - **Security Scope:** Restrict scraping strictly to trusted public company career pages and ATS domains.
 
-## 8. LinkedIn Discovery Pipeline
-- **Gmail LinkedIn Job Alert Ingestion:** Query recent LinkedIn Job Alert emails (`from:jobalerts-noreply@linkedin.com`) via `scripts/gmail_linkedin_alerts.py`, extract `(Company, Role Title, Location)`, resolve every candidate to its official direct ATS URL, and verify live status with `scripts/blood_scraper.py`.
+## 8. Gmail Intelligence Pipeline (LinkedIn Alerts + Application Replies)
+- **LinkedIn Job Alert Ingestion:** Query recent LinkedIn Job Alert emails (`from:jobalerts-noreply@linkedin.com`) via `scripts/gmail_linkedin_alerts.py`, extract `(Company, Role Title, Location)`, resolve every candidate to its official direct ATS URL, and verify live status with `scripts/blood_scraper.py`.
+- **Application Reply & Status Analyzer:** Scan Gmail via `scripts/gmail_application_analyzer.py` for application confirmations, interview invites, assessments, offers, and rejections (EN + DE). Match against tracked companies and safely advance `Status` (never downgrading higher statuses) while appending timestamped email notes.

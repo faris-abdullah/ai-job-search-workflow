@@ -23,10 +23,10 @@ Before every run, read:
 # TRIGGER WORKFLOW ("run an update")
 Whenever I say "run an update", execute these 5 steps in order:
 
-## Step 1: Discovery (Direct ATS + LinkedIn Alerts)
-1. If Gmail CLI is connected, run:
-   `python3 scripts/gmail_linkedin_alerts.py --days 3 --max-emails 10 --dedup local`
-   (or `--dedup sheet` if Google Workspace is configured).
+## Step 1: Discovery & Inbox Analysis (Gmail Alerts + Application Replies + Direct ATS)
+1. If Gmail CLI is connected, run both Gmail analyzers:
+   - **LinkedIn Job Alerts:** `python3 scripts/gmail_linkedin_alerts.py --days 3 --max-emails 10 --dedup local` (or `--dedup sheet` if Google Workspace is configured).
+   - **Application Replies & Status Updates:** `python3 scripts/gmail_application_analyzer.py --days 14 --source local` (or `--source sheet`; review the dry-run preview and pass `--apply` to safely advance `Status` and append timestamped `Notes` for confirmations, interview invites, assessments, offers, and rejections).
 2. Run targeted direct-ATS web searches across all 3 company tiers (Enterprise, Mittelstand/SME, Startup)
    using Greenhouse, Lever, SmartRecruiters, Personio, Workday, and Join.com queries.
 3. Resolve every LinkedIn or aggregator lead to its official direct company career page / ATS URL.
