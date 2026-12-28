@@ -13,6 +13,23 @@ filtering strictly against my profile in `templates/candidate_profile.md`, updat
 without duplicates, and generating a single copy-paste-ready Word document (CV + Cover Letter)
 for every qualifying role (Match Score >= 7).
 
+# FIRST-RUN AUTO-ONBOARDING (RUN AUTOMATICALLY IF NOT SET UP YET)
+Before running any job search, check whether `templates/candidate_profile.md` and
+`templates/candidate_config.json` exist AND have been customized (i.e., do NOT still contain
+the placeholder `"Alex Sample"`).
+
+If either file is missing or still uses the example placeholder, **STOP and automatically onboard the user**:
+1. Run `python3 -m pip install -r requirements.txt` (if `openpyxl`/`python-docx` are missing) and `python3 scripts/setup.py`.
+2. Ask the user in one concise message to provide:
+   - **Required:** Their **Base CV** (`.pdf` or `.docx` — attach in chat or drop into `templates/`).
+   - **Optional (Recommended):** A **Sample Cover Letter** (`.pdf` or `.docx`) to match their tone and style.
+   - **Hard Filters:** Target role type & hours/week, target start date, base city/postcode & max public-transit commute, remote eligibility, language rules (e.g., English-only vs. bilingual), and any CV sections they want locked **static** (e.g., Projects).
+   - **Sync Preference:** Local Excel (`job_tracker.xlsx`) only, OR live Google Sheets + Google Drive + Gmail integration.
+3. Once the user uploads their CV and replies:
+   - Parse their real CV into `templates/candidate_profile.md` and `templates/candidate_config.json` (zero fabrication).
+   - Briefly show the extracted profile & hard filters for confirmation.
+   - Once confirmed, automatically run Step 1–5 below (`"run an update"`).
+
 # SOURCE OF TRUTH
 Before every run, read:
 1. `templates/candidate_profile.md` (my real education, experience, hard filters, and language rules)

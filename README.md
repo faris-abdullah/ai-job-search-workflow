@@ -82,10 +82,10 @@ python3 scripts/run_batch_example.py
 ```
 This generates a sample copy-paste `.docx` in `applications/` and logs a sample row in `job_tracker.xlsx` (running it twice verifies automatic deduplication).
 
-### 6. Connect Your AI Agent (Antigravity, Claude Code, Codex, Cursor)
-Open [`AGENT_PROMPT.md`](./AGENT_PROMPT.md) and paste it into your AI coding agent along with your attached **Base CV** (and optional Cover Letter).
+### 6. Open in Your AI Agent (Zero-Friction Auto-Onboarding)
+This repo includes [`AGENTS.md`](./AGENTS.md) (for **Codex** & compatible agents) and [`CLAUDE.md`](./CLAUDE.md) (for **Claude Code**), both pointing to [`AGENT_PROMPT.md`](./AGENT_PROMPT.md).
 
-> **Fastest Path:** Right after cloning, you can simply paste `AGENT_PROMPT.md`, attach your CV, and tell the agent: *"Set up my profile from my CV, run `scripts/setup.py`, and run an update."*
+> **Automatic Setup:** The moment you open this repo in **Claude Code**, **Codex**, or **Antigravity** and say *"hello"* or *"let's get started"*, the agent automatically detects that your profile isn't configured yet, runs `scripts/setup.py`, and **prompts you to upload your Base CV, optional Cover Letter, and job filters**—no manual JSON editing required.
 
 From then on, whenever you want a fresh run, just type:
 ```text
@@ -98,7 +98,9 @@ run an update
 
 ```text
 ai-job-search-workflow/
-├── AGENT_PROMPT.md                      # Drop-in prompt for AI coding agents
+├── AGENTS.md                            # Auto-loaded by Codex & compatible agents (triggers onboarding)
+├── CLAUDE.md                            # Auto-loaded by Claude Code (triggers onboarding)
+├── AGENT_PROMPT.md                      # Master workflow prompt & first-run auto-onboarding
 ├── README.md
 ├── LICENSE                              # MIT License
 ├── requirements.txt                     # openpyxl, python-docx
