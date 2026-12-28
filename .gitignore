@@ -1,0 +1,22 @@
+# Personal data & generated applications (NEVER commit)
+job_tracker.xlsx
+applications/*
+!applications/.gitkeep
+
+# Personal candidate & workspace configs (use *.example.* in git)
+templates/candidate_profile.md
+templates/candidate_config.json
+templates/workspace_config.json
+templates/*.pdf
+templates/*.docx
+
+# Python & environment artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db

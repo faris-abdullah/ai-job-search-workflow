@@ -1,0 +1,61 @@
+{
+  "commute_column_label": "Est. Commute / Transit",
+  "static_projects": {
+    "en": [
+      {
+        "title": "Sample Energy Client – Digital Marketing Module (University Project)",
+        "role": "Role: Audience & Strategy Lead",
+        "bullets": [
+          "Developed a multi-channel marketing strategy targeting two consumer personas to improve brand awareness.",
+          "Selected as top team presentation by the client's marketing leadership."
+        ]
+      },
+      {
+        "title": "Sample EdTech Client – Global Market Entry Module (University Project)",
+        "role": "Role: Market Research Analyst",
+        "bullets": [
+          "Conducted market sizing, competitor benchmarking, and customer interviews to build an APAC market-entry proposal."
+        ]
+      }
+    ],
+    "de": [
+      {
+        "title": "Beispiel-Energieunternehmen – Modul Online Marketing (Praxisprojekt)",
+        "role": "Rolle: Audience & Strategy Lead",
+        "bullets": [
+          "Entwicklung einer kanalübergreifenden Marketingstrategie für zwei definierte Zielgruppen-Personas.",
+          "Ausgezeichnet als beste Abschlusspräsentation durch das Marketing-Management des Praxispartners."
+        ]
+      },
+      {
+        "title": "Beispiel-EdTech – Modul Global Market Entry (Praxisprojekt)",
+        "role": "Rolle: Market Research Analyst",
+        "bullets": [
+          "Durchführung von Markt-, Wettbewerbs- und Kundenanalysen für ein internationales Markteintrittskonzept."
+        ]
+      }
+    ]
+  },
+  "additional_info": {
+    "en": [
+      {
+        "label": "Languages",
+        "value": "English (C1), German (B1)"
+      },
+      {
+        "label": "Technical Skills",
+        "value": "MS Office (Excel, PowerPoint, Word), ERP Systems, AI Tools, Canva, Basic HTML"
+      }
+    ],
+    "de": [
+      {
+        "label": "Sprachen",
+        "value": "Englisch (C1), Deutsch (B1)"
+      },
+      {
+        "label": "EDV-Kenntnisse",
+        "value": "MS Office (Excel, PowerPoint, Word), ERP-Systeme, KI-Tools, Canva, HTML (Grundlagen)"
+      }
+    ]
+  }
+}

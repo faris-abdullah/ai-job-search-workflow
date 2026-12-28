@@ -1,0 +1,110 @@
+# AI Job Search & Application Automation Workflow
+
+An open-source, AI-agent-ready job search pipeline that discovers new roles from **LinkedIn Job Alerts (via Gmail)** and direct company career pages, verifies live Apply buttons in parallel with **[Blood Browser](https://github.com/context-dot-dev/blood-browser)**, generates **Canva-ready copy-paste Word (`.docx`) application bundles** (tailored CV + Cover Letter in one document), and syncs everything in real time to **Google Sheets + Google Drive** (or a **local Excel tracker** with zero cloud setup).
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Gmail LinkedIn Alerts<br/>+ Direct ATS Search] --> B[scripts/gmail_linkedin_alerts.py<br/>Extract & Deduplicate]
+    B --> C[scripts/blood_scraper.py<br/>Parallel Live ATS Verification]
+    C --> D{Match Score >= 7?}
+    D -- Yes --> E[scripts/generate_combined_doc.py<br/>Combined CV + Cover Letter .docx]
+    D -- 5-6 --> F[Log as Review Needed]
+    E --> G[scripts/sync_google_workspace.py<br/>3x Retry Drive Upload + Sheets Sync]
+    E --> H[scripts/tracker.py<br/>Local job_tracker.xlsx Fallback]
+    F --> G
+    F --> H
+```
+
+---
+
+## Key Features
+
+- **Gmail LinkedIn Job Alert Ingestion (`scripts/gmail_linkedin_alerts.py`):** Reads daily LinkedIn Job Alert emails (`from:jobalerts-noreply@linkedin.com`), parses `(Title, Company, Location, URL)`, and deduplicates automatically against your live Google Sheet or local `job_tracker.xlsx`.
+- **Fast Parallel Live ATS Verification (`scripts/blood_scraper.py`):** Uses [Blood Browser](https://github.com/context-dot-dev/blood-browser) to check Workday, SmartRecruiters, Personio, Join.com, Greenhouse, Lever, Ashby, and direct corporate career sites in `0.5s–3s` per URL—filtering out expired postings and detecting remote/hours/language signals before you waste time applying.
+- **Copy-Paste Canva-Ready `.docx` Generator (`scripts/generate_combined_doc.py`):** Outputs **one clean Word document** per qualifying role (`Match Score >= 7`) with a page break separating the **Tailored CV** and **Tailored Cover Letter**. Keep chosen sections (e.g., Projects) **static** via `templates/candidate_config.json` while tailoring Summary, Education, Experience, and Skills per JD.
+- **Real-Time Google Sheets & Drive Sync (`scripts/sync_google_workspace.py`):** Uploads `.docx` files to Google Drive and appends new rows to your live Google Sheet with **3-attempt exponential backoff auto-retry**—never overwriting your manual `Status` or `Notes` edits.
+- **Zero-Cloud Local Excel Mode (`scripts/tracker.py`):** Don't want to connect Google Workspace? Everything works locally with a styled, filterable, deduplicated `job_tracker.xlsx`.
+- **Zero-Fabrication Guardrail & Agent Prompt (`AGENT_PROMPT.md`):** Drop `AGENT_PROMPT.md` into Antigravity, Claude Code, Cursor, or any CLI-capable AI agent and simply say `"run an update"` (or put it on a daily schedule).
+
+---
+
+## 5-Minute Quick Start
+
+### 1. Clone & Install Python Dependencies
+```bash
+git clone https://github.com/vibecodeabd/ai-job-search-workflow.git
+cd ai-job-search-workflow
+python3 -m pip install -r requirements.txt
+```
+
+### 2. Initialize Your Local Workspace
+```bash
+python3 scripts/setup.py
+```
+This copies the `.example` templates into your local (gitignored) config files, initializes `job_tracker.xlsx`, and checks which optional CLIs (`blood-browser`, `gmail`, `gdrive`, `gsheets`) are available.
+
+### 3. Fill In Your Profile & Config
+Edit your local (gitignored) files in `templates/`:
+- `templates/candidate_profile.md` — your real education, experience, hard filters (hours, start date, base city, commute limit, remote policy, language rules).
+- `templates/candidate_config.json` — your static CV sections (projects, languages, technical skills) and commute column label.
+- `templates/workspace_config.json` *(optional)* — your Google Drive folder IDs and Google Sheet ID if using Google Workspace sync.
+
+### 4. (Optional) Install Blood Browser for Fast Live ATS Verification
+Follow the official install instructions at [context-dot-dev/blood-browser](https://github.com/context-dot-dev/blood-browser), then test it:
+```bash
+python3 scripts/blood_scraper.py inspect "https://jobs.smartrecruiters.com/..."
+```
+
+### 5. Try the End-to-End Example Script
+```bash
+python3 scripts/run_batch_example.py
+```
+This generates a sample copy-paste `.docx` in `applications/` and logs a sample row in `job_tracker.xlsx` (running it twice verifies automatic deduplication).
+
+### 6. Connect Your AI Agent
+Open [`AGENT_PROMPT.md`](./AGENT_PROMPT.md), customize the placeholder profile/filters at the top if desired, and paste it into your AI coding agent (Antigravity, Claude Code, Cursor, etc.). From then on, just type:
+```text
+run an update
+```
+
+---
+
+## Repository Layout
+
+```text
+ai-job-search-workflow/
+├── AGENT_PROMPT.md                      # Drop-in prompt for AI coding agents
+├── README.md
+├── LICENSE                              # MIT License
+├── requirements.txt                     # openpyxl, python-docx
+├── .gitignore                           # Protects all personal CVs, configs, and trackers
+├── applications/                        # Generated per-job folders (gitignored)
+├── templates/
+│   ├── candidate_profile.example.md     # Copy -> candidate_profile.md (gitignored)
+│   ├── candidate_config.example.json    # Copy -> candidate_config.json (gitignored)
+│   ├── workspace_config.example.json    # Copy -> workspace_config.json (gitignored)
+│   └── workflow_rules.md                # Portal cap, 3 company tiers, live check rules
+└── scripts/
+    ├── setup.py                         # One-command workspace bootstrapper
+    ├── blood_scraper.py                 # Parallel Blood Browser ATS verifier
+    ├── gmail_linkedin_alerts.py         # LinkedIn Job Alerts email parser & deduplicator
+    ├── generate_combined_doc.py         # Copy-paste Canva-ready CV + Cover Letter .docx
+    ├── tracker.py                       # Styled local job_tracker.xlsx manager
+    ├── sync_google_workspace.py         # Google Drive + Sheets sync (3x auto-retry)
+    └── run_batch_example.py             # Runnable end-to-end demo script
+```
+
+---
+
+## Privacy & Safety
+- All personal files (`job_tracker.xlsx`, `applications/*`, `templates/candidate_profile.md`, `templates/candidate_config.json`, `templates/workspace_config.json`, `templates/*.pdf`, `templates/*.docx`) are **gitignored by default**.
+- **No auto-submitting:** The pipeline prepares verified links, tracker rows, and tailored copy-paste documents so you always review and submit manually.
+
+---
+
+## License
+MIT — see [`LICENSE`](./LICENSE).

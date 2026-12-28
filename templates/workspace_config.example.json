@@ -1,0 +1,7 @@
+{
+  "drive_root_folder_id": "YOUR_GOOGLE_DRIVE_ROOT_FOLDER_ID",
+  "drive_applications_folder_id": "YOUR_GOOGLE_DRIVE_APPLICATIONS_FOLDER_ID",
+  "drive_templates_folder_id": "YOUR_GOOGLE_DRIVE_TEMPLATES_FOLDER_ID",
+  "google_sheet_id": "YOUR_GOOGLE_SHEET_ID",
+  "google_sheet_tab": "Applications"
+}
