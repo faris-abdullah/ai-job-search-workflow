@@ -52,7 +52,7 @@ You only need **1 required file** (and 1 optional sample) — both `.pdf` and `.
 
 ### 1. Clone & Install Python Dependencies
 ```bash
-git clone https://github.com/abdullahfa25/ai-job-search-workflow.git
+git clone https://github.com/faris-abdullah/ai-job-search-workflow.git
 cd ai-job-search-workflow
 python3 -m pip install -r requirements.txt
 ```
