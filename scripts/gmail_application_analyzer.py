@@ -345,7 +345,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze Gmail for application replies and update tracker Status/Notes")
     parser.add_argument("--days", type=int, default=30, help="Lookback window in days")
     parser.add_argument("--max-emails", type=int, default=40, help="Maximum emails to inspect")
-    parser.add_argument("--source", choices=["local", "sheet"], default="local", help="Tracker source to match & update")
+    parser.add_argument("--source", choices=["sheet", "local"], default="sheet", help="Tracker source to match & update (default: live Google Sheet)")
     parser.add_argument("--apply", action="store_true", help="Apply safe status/note updates (default is dry-run)")
     args = parser.parse_args()
 

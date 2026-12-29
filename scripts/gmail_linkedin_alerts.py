@@ -143,9 +143,9 @@ def main() -> None:
     parser.add_argument("--max-emails", type=int, default=10, help="Maximum emails to fetch")
     parser.add_argument(
         "--dedup",
-        choices=["local", "sheet", "none"],
-        default="local",
-        help="Deduplicate against local job_tracker.xlsx, live Google Sheet, or none",
+        choices=["sheet", "local", "none"],
+        default="sheet",
+        help="Deduplicate against live Google Sheet (default), local job_tracker.xlsx, or none",
     )
     args = parser.parse_args()
 

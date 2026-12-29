@@ -105,16 +105,27 @@ def main() -> None:
 
     ensure_blood_browser(skip=args.skip_blood_browser)
 
-    print("\nOptional Google Workspace CLI availability:")
+    print("\nRequired Google Workspace CLI check (Gmail + Google Drive + Google Sheets):")
+    missing_clis: list[str] = []
     for binary in ["gmail", "gdrive", "gsheets"]:
         found = shutil.which(binary)
-        status = f"OK ({found})" if found else "Not connected (optional — local Excel mode works without it)"
-        print(f"  - {binary:10s}: {status}")
+        if found:
+            print(f"  - {binary:10s}: OK ({found})")
+        else:
+            missing_clis.append(binary)
+            print(f"  - {binary:10s}: [MISSING] Connect Google Workspace plugin/CLI before running updates")
+
+    ws_cfg_path = TEMPLATES_DIR / "workspace_config.json"
+    ws_ready = ws_cfg_path.exists() and "YOUR_GOOGLE_SHEET_ID" not in ws_cfg_path.read_text(encoding="utf-8")
+    print(f"\nGoogle Workspace config (`templates/workspace_config.json`): {'READY' if ws_ready else 'NEEDS IDs (agent will auto-create Drive folders + Google Sheet on first run)'}")
 
     print("\nNext steps:")
-    print("  1. Upload your Base CV into templates/ (or attach it directly to your AI agent).")
-    print("  2. Edit templates/candidate_profile.md & templates/candidate_config.json (or let the agent do it).")
-    print("  3. Run `python3 scripts/run_batch_example.py` to test doc generation & deduplication.")
+    if missing_clis:
+        print(f"  1. Connect missing Google Workspace CLIs/plugins: {', '.join(missing_clis)}.")
+        print("  2. Upload your Base CV into templates/ (or attach it directly to your AI agent).")
+    else:
+        print("  1. Upload your Base CV into templates/ (or attach it directly to your AI agent).")
+    print("  2. Open in Antigravity, Claude Code, or Codex — the agent will auto-create your Drive folders & live Google Sheet and configure your profile.")
 
 
 if __name__ == "__main__":

@@ -237,7 +237,7 @@ def main() -> None:
     parser.add_argument("--no-advance", action="store_true", help="Peek next queries without advancing rotation cursor")
     parser.add_argument("--poll-ats", action="store_true", help="Poll public ATS APIs from templates/target_employers.json")
     parser.add_argument("--dedup-urls", nargs="*", help="Filter a list of URLs against existing tracker before scraping")
-    parser.add_argument("--dedup", choices=["local", "sheet", "none"], default="local")
+    parser.add_argument("--dedup", choices=["sheet", "local", "none"], default="sheet")
     args = parser.parse_args()
 
     output: dict[str, Any] = {}

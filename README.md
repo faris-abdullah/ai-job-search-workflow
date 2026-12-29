@@ -1,6 +1,6 @@
 # AI Job Search & Application Automation Workflow
 
-An open-source, **worldwide, role-agnostic** AI-agent job search pipeline (works for **Full-Time, Graduate, Internship, Working Student, Contract, or Remote** roles in any country) that discovers new roles from **Multi-Portal Gmail Job Alerts** and direct company career pages, verifies live Apply buttons in parallel with **[Blood Browser](https://github.com/context-dot-dev/blood-browser)**, generates **Canva-ready copy-paste Word (`.docx`) application bundles** (tailored CV + Cover Letter in one document), and syncs everything in real time to **Google Sheets + Google Drive** (or a **local Excel tracker** with zero cloud setup).
+An open-source, **worldwide, role-agnostic** AI-agent job search pipeline (works for **Full-Time, Graduate, Internship, Working Student, Contract, or Remote** roles in any country) that discovers new roles from **Multi-Portal Gmail Job Alerts** and direct company career pages, verifies live Apply buttons in parallel with **[Blood Browser](https://github.com/context-dot-dev/blood-browser)**, generates **Canva-ready copy-paste Word (`.docx`) application bundles** (tailored CV + Cover Letter in one document), and syncs everything in real time to **Google Sheets + Google Drive** (with an automatic local `job_tracker.xlsx` backup).
 
 ---
 
@@ -13,27 +13,24 @@ flowchart LR
     C --> D{Match Score >= 7?}
     D -- Yes --> E[scripts/generate_combined_doc.py<br/>Combined CV + Cover Letter .docx]
     D -- 5-6 --> F[Log as Review Needed]
-    E --> G[scripts/sync_google_workspace.py<br/>3x Retry Drive Upload + Sheets Sync]
-    E --> H[scripts/tracker.py<br/>Local job_tracker.xlsx Fallback]
+    E --> G[scripts/sync_google_workspace.py<br/>Live Drive Upload + Google Sheets Sync]
     F --> G
-    F --> H
+    G --> H[scripts/tracker.py<br/>Automatic Local Excel Mirror]
     I[Gmail Recruiter Replies<br/>Confirmations / Interviews / Rejections] --> J[scripts/gmail_application_analyzer.py<br/>Classify & Safely Advance Status]
     J --> G
-    J --> H
 ```
 
 ---
 
 ## Key Features
 
-- **Global Multi-Portal Gmail Job Alerts (`scripts/gmail_job_alerts.py`):** Reads daily job alert emails from **LinkedIn**, **Indeed** (all country domains), **Glassdoor**, **Wellfound**, **StepStone**, **Workwise**, and **Xing**, parses `(Portal, Title, Company, Location, URL)`, and deduplicates automatically against your live Google Sheet or local `job_tracker.xlsx`.
-- **High-Volume Rotating ATS Discovery (`scripts/discover_jobs.py`):** Rotates cleanly through customizable direct-ATS queries (`templates/search_queries.json`) so consecutive runs never repeat the same top-5 search results, polls public ATS APIs (`Greenhouse`, `Lever`, `SmartRecruiters`, plus optional `Arbeitnow`), and pre-deduplicates candidate URLs **before** scraping.
-- **Gmail Application Reply & Status Analyzer (`scripts/gmail_application_analyzer.py`):** Scans Gmail (EN + DE) for application confirmations, interview invitations, assessments, offers, and rejections; matches them against tracked companies; and safely advances `Status` & appends timestamped `Notes` (dry-run by default; pass `--apply` to write, never downgrading higher statuses).
-- **Fast Parallel Live ATS Verification (`scripts/blood_scraper.py`):** Uses [Blood Browser](https://github.com/context-dot-dev/blood-browser) to check Workday, SmartRecruiters, Personio, Join.com, Greenhouse, Lever, Ashby, and direct corporate career sites in `0.5s–3s` per URL—filtering out expired postings and detecting remote/hours/language signals before you waste time applying.
+- **Global Multi-Portal Gmail Job Alerts (`scripts/gmail_job_alerts.py`):** Reads daily job alert emails from **LinkedIn**, **Indeed** (all country domains), **Glassdoor**, **Wellfound**, **StepStone**, **Workwise**, and **Xing**, parses `(Portal, Title, Company, Location, URL)`, and deduplicates automatically against your live Google Sheet.
+- **High-Volume Rotating ATS Discovery (`scripts/discover_jobs.py`):** Rotates cleanly through customizable direct-ATS queries (`templates/search_queries.json`) so consecutive runs never repeat the same top-5 search results, polls public ATS APIs (`Greenhouse`, `Lever`, `SmartRecruiters`, plus optional `Arbeitnow`), and pre-deduplicates candidate URLs against your live Google Sheet **before** scraping.
+- **Gmail Application Reply & Status Analyzer (`scripts/gmail_application_analyzer.py`):** Scans Gmail (EN + DE) for application confirmations, interview invitations, assessments, offers, and rejections; matches them against tracked companies in your live Google Sheet; and safely advances `Status` & appends timestamped `Notes` (dry-run by default; pass `--apply` to write, never downgrading higher statuses).
+- **Fast Parallel Live ATS Verification (`scripts/blood_scraper.py`):** Uses [Blood Browser](https://github.com/context-dot-dev/blood-browser) to check Workday, SmartRecruiters, Personio, Join.com, Greenhouse, Lever, Ashby, and direct corporate career sites in `0.5s–3s` per URL—filtering out expired postings and detecting remote/employment-type/language signals before you waste time applying.
 - **Copy-Paste Canva-Ready `.docx` Generator (`scripts/generate_combined_doc.py`):** Outputs **one clean Word document** per qualifying role (`Match Score >= 7`) with a page break separating the **Tailored CV** and **Tailored Cover Letter**. Keep chosen sections (e.g., Projects) **static** via `templates/candidate_config.json` while tailoring Summary, Education, Experience, and Skills per JD.
-- **Real-Time Google Sheets & Drive Sync (`scripts/sync_google_workspace.py`):** Uploads `.docx` files to Google Drive and appends new rows to your live Google Sheet with **3-attempt exponential backoff auto-retry**—never overwriting your manual `Status` or `Notes` edits.
-- **Zero-Cloud Local Excel Mode (`scripts/tracker.py`):** Don't want to connect Google Workspace? Everything works locally with a styled, filterable, deduplicated `job_tracker.xlsx`.
-- **Zero-Fabrication Guardrail & Agent Prompt (`AGENT_PROMPT.md`):** Drop `AGENT_PROMPT.md` into Antigravity, Claude Code, Cursor, or any CLI-capable AI agent and simply say `"run an update"` (or put it on a daily schedule).
+- **Fixed Real-Time Google Sheets & Drive Sync (`scripts/sync_google_workspace.py`):** Automatically uploads every `.docx` to Google Drive and appends new rows to your live Google Sheet with **3-attempt exponential backoff auto-retry**—never overwriting your manual `Status` or `Notes` edits, while keeping `job_tracker.xlsx` updated as a local mirror.
+- **Zero-Fabrication Guardrail & Agent Prompt (`AGENT_PROMPT.md`):** Drop `AGENT_PROMPT.md` into Antigravity, Claude Code, Codex, or Cursor and simply say `"run an update"` (or put it on a daily schedule).
 
 ---
 
@@ -58,33 +55,25 @@ cd ai-job-search-workflow
 python3 -m pip install -r requirements.txt
 ```
 
-### 2. Initialize Your Local Workspace (Includes Blood Browser Auto-Install)
+### 2. Connect Google Workspace (Required — Gmail, Google Drive & Google Sheets)
+This pipeline syncs live to **Google Drive** (for `.docx` uploads), **Google Sheets** (live master tracker), and **Gmail** (multi-portal job alerts + recruiter reply tracking):
+- **In Antigravity:** Enable the **Gmail**, **Google Drive**, and **Google Sheets** plugins in Settings (`gmail`, `gdrive`, and `gsheets` CLIs are preinstalled).
+- **In Claude Code / Codex / Local:** Connect your Google Workspace CLIs/MCP (`gmail`, `gdrive`, `gsheets`) before running `scripts/setup.py`.
+
+### 3. Initialize Your Workspace (Includes Blood Browser Auto-Install)
 ```bash
 python3 scripts/setup.py
 ```
 This automatically:
 - Copies the `.example` templates into your local (gitignored) config files
-- Initializes `job_tracker.xlsx`
-- **Automatically installs [Blood Browser](https://github.com/context-dot-dev/blood-browser)** for your OS/architecture (Linux x64/arm64 & macOS Apple Silicon) so fast parallel live ATS verification works out of the box *(pass `--skip-blood-browser` if you prefer to skip it)*
-- Checks which optional Google Workspace CLIs (`gmail`, `gdrive`, `gsheets`) are connected
+- Initializes your local backup `job_tracker.xlsx`
+- **Automatically installs [Blood Browser](https://github.com/context-dot-dev/blood-browser)** for your OS/architecture (Linux x64/arm64 & macOS Apple Silicon)
+- Verifies that `gmail`, `gdrive`, and `gsheets` are connected and checks `templates/workspace_config.json`
 
-### 3. Upload Your Base CV & Fill In Your Profile
-- Drop your **Base CV** (and optional **Sample Cover Letter**) into `templates/` (or attach them directly to your AI agent).
-- Populate your local (gitignored) config files in `templates/` (or ask the agent to fill them from your CV):
-  - `templates/candidate_profile.md` — your real education, experience, hard filters (hours, start date, base city, commute limit, remote policy, language rules).
-  - `templates/candidate_config.json` — your static CV sections (projects, languages, technical skills) and commute column label.
-  - `templates/workspace_config.json` *(optional)* — your Google Drive folder IDs and Google Sheet ID if using Google Workspace sync.
-
-### 4. Try the End-to-End Example Script
-```bash
-python3 scripts/run_batch_example.py
-```
-This generates a sample copy-paste `.docx` in `applications/` and logs a sample row in `job_tracker.xlsx` (running it twice verifies automatic deduplication).
-
-### 5. Open in Your AI Agent (Zero-Friction Auto-Onboarding)
+### 4. Upload Your Base CV & Open in Your AI Agent (Zero-Friction Auto-Onboarding)
 This repo includes [`AGENTS.md`](./AGENTS.md) (for **Codex** & compatible agents) and [`CLAUDE.md`](./CLAUDE.md) (for **Claude Code**), both pointing to [`AGENT_PROMPT.md`](./AGENT_PROMPT.md).
 
-> **Automatic Setup:** The moment you open this repo in **Claude Code**, **Codex**, or **Antigravity** and say *"hello"* or *"let's get started"*, the agent automatically detects that your profile isn't configured yet, runs `scripts/setup.py`, and **prompts you to upload your Base CV, optional Cover Letter, and job filters**—no manual JSON editing required.
+> **Automatic Setup:** The moment you open this repo in **Antigravity**, **Claude Code**, or **Codex** and say *"hello"* or *"let's get started"*, the agent automatically runs `scripts/setup.py`, verifies your Google Workspace connection, creates your Google Drive folder + live Google Sheet (saving IDs into `templates/workspace_config.json`), and **prompts you to upload your Base CV, optional Cover Letter, and job filters**—no manual JSON editing required.
 
 From then on, whenever you want a fresh run, just type:
 ```text
