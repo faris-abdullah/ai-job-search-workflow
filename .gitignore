@@ -7,6 +7,9 @@ applications/*
 templates/candidate_profile.md
 templates/candidate_config.json
 templates/workspace_config.json
+templates/search_queries.json
+templates/target_employers.json
+templates/discovery_state.json
 templates/*.pdf
 templates/*.docx
 

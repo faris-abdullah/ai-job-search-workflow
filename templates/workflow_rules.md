@@ -55,6 +55,12 @@ Every update run should cover **all three company tiers** within your commute li
 - **Automatic Fallback:** For heavy JavaScript SPAs where Blood Browser returns empty output, fall back to a full browser tool.
 - **Security Scope:** Restrict scraping strictly to trusted public company career pages and ATS domains.
 
-## 8. Gmail Intelligence Pipeline (LinkedIn Alerts + Application Replies)
-- **LinkedIn Job Alert Ingestion:** Query recent LinkedIn Job Alert emails (`from:jobalerts-noreply@linkedin.com`) via `scripts/gmail_linkedin_alerts.py`, extract `(Company, Role Title, Location)`, resolve every candidate to its official direct ATS URL, and verify live status with `scripts/blood_scraper.py`.
-- **Application Reply & Status Analyzer:** Scan Gmail via `scripts/gmail_application_analyzer.py` for application confirmations, interview invites, assessments, offers, and rejections (EN + DE). Match against tracked companies and safely advance `Status` (never downgrading higher statuses) while appending timestamped email notes.
+## 8. Gmail Intelligence Pipeline (Multi-Portal Alerts + Application Replies)
+- **Multi-Portal Job Alert Ingestion (`scripts/gmail_job_alerts.py`):** Query recent job alert emails from **LinkedIn**, **StepStone**, **Indeed**, **Workwise**, and **Xing**, extract `(Portal, Title, Company, Location, URL)`, auto-deduplicate against your tracker, resolve every promising candidate to its official direct ATS URL, and verify live status with `scripts/blood_scraper.py`.
+- **Application Reply & Status Analyzer (`scripts/gmail_application_analyzer.py`):** Scan Gmail for application confirmations, interview invites, assessments, offers, and rejections (EN + DE). Match against tracked companies and safely advance `Status` (never downgrading higher statuses) while appending timestamped email notes.
+
+## 9. High-Volume Rotating Discovery & Pre-Fetch Deduplication
+- **Rotating Query Bank (`scripts/discover_jobs.py --next-queries 8`):** Rotate through `templates/search_queries.json` so consecutive runs never repeat the same top-5 search results.
+- **Direct Public ATS Polling (`scripts/discover_jobs.py --poll-ats`):** Poll `templates/target_employers.json` (SmartRecruiters, Greenhouse, Lever, Arbeitnow) for 100% live direct-company postings.
+- **Pre-Fetch Deduplication:** Filter candidate URLs against existing tracker keys before scraping/browsing.
+- **Full `.docx` Generation Mode:** Generate a combined copy-paste Word `.docx` for **every** newly discovered qualifying role scoring **>= 7/10**.

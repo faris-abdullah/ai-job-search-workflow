@@ -1,0 +1,32 @@
+{
+  "description": "Example direct public ATS company slugs for API polling (SmartRecruiters, Greenhouse, Lever, Arbeitnow). Copy to templates/target_employers.json and customize.",
+  "smartrecruiters": [
+    {"company": "Example Enterprise", "slug": "DeltaElectronics", "tier": "Enterprise"}
+  ],
+  "greenhouse": [
+    {"company": "N26", "slug": "n26", "tier": "Startup"},
+    {"company": "Celonis", "slug": "celonis", "tier": "Enterprise"},
+    {"company": "Contentful", "slug": "contentful", "tier": "Startup"},
+    {"company": "Personio", "slug": "personio", "tier": "Startup"}
+  ],
+  "lever": [
+    {"company": "Moss", "slug": "getmoss", "tier": "Startup"}
+  ],
+  "arbeitnow_enabled": true,
+  "location_keywords": [
+    "remote", "homeoffice", "home office", "germany", "deutschland", "berlin", "munich", "stuttgart"
+  ],
+  "role_keywords": [
+    "working student", "werkstudent", "werkstudentin", "student assistant"
+  ],
+  "business_keywords": [
+    "marketing", "brand", "growth", "content", "operations", "ops", "business",
+    "strategy", "consulting", "finance", "controlling", "procurement",
+    "project management", "product management", "sales", "ai", "analytics"
+  ],
+  "exclude_title_keywords": [
+    "software engineer", "backend", "frontend", "fullstack", "devops",
+    "embedded", "firmware", "hardware", "mechanical", "electrical",
+    "warehouse", "lager", "duales studium", "ausbildung", "thesis"
+  ]
+}

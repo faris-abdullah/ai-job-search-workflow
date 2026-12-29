@@ -27,6 +27,8 @@ EXAMPLE_PAIRS = [
     ("candidate_profile.example.md", "candidate_profile.md"),
     ("candidate_config.example.json", "candidate_config.json"),
     ("workspace_config.example.json", "workspace_config.json"),
+    ("search_queries.example.json", "search_queries.json"),
+    ("target_employers.example.json", "target_employers.json"),
 ]
 
 BLOOD_INSTALL_URL = "https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh"

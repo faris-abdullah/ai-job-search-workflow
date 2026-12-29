@@ -40,14 +40,12 @@ Before every run, read:
 # TRIGGER WORKFLOW ("run an update")
 Whenever I say "run an update", execute these 5 steps in order:
 
-## Step 1: Discovery & Inbox Analysis (Gmail Alerts + Application Replies + Direct ATS)
+## Step 1: High-Volume Discovery & Inbox Analysis (Multi-Portal Gmail + Rotating ATS)
 1. If Gmail CLI is connected, run both Gmail analyzers:
-   - **LinkedIn Job Alerts:** `python3 scripts/gmail_linkedin_alerts.py --days 3 --max-emails 10 --dedup local` (or `--dedup sheet` if Google Workspace is configured).
-   - **Application Replies & Status Updates:** `python3 scripts/gmail_application_analyzer.py --days 14 --source local` (or `--source sheet`; review the dry-run preview and pass `--apply` to safely advance `Status` and append timestamped `Notes` for confirmations, interview invites, assessments, offers, and rejections).
-2. Run targeted direct-ATS web searches across all 3 company tiers (Enterprise, Mittelstand/SME, Startup)
-   using Greenhouse, Lever, SmartRecruiters, Personio, Workday, and Join.com queries.
-3. Resolve every LinkedIn or aggregator lead to its official direct company career page / ATS URL.
-   Keep generic job portals capped at <= 30% of newly added roles.
+   - **Multi-Portal Job Alerts (LinkedIn, StepStone, Indeed, Workwise, Xing):** `python3 scripts/gmail_job_alerts.py --days 3 --max-emails 25 --dedup local` (or `--dedup sheet` if Google Workspace is configured).
+   - **Application Replies & Status Updates:** `python3 scripts/gmail_application_analyzer.py --days 14 --source local` (or `--source sheet`; review the dry-run preview and pass `--apply` to safely advance `Status` and append timestamped `Notes`).
+2. Run `python3 scripts/discover_jobs.py --next-queries 8 --poll-ats --dedup local` (or `--dedup sheet`) to poll public ATS feeds and get the next 8 rotated direct-ATS queries from `templates/search_queries.json` (never repeating the same 4 queries back-to-back).
+3. Pre-deduplicate candidate URLs via `python3 scripts/discover_jobs.py --dedup-urls <urls...> --dedup local` BEFORE scraping, and resolve every portal/alert lead to its official direct company career page / ATS URL (portal cap <= 30%).
 
 ## Step 2: Live Verification & Filtering
 1. Verify candidate URLs in parallel using Blood Browser:

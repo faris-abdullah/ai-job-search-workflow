@@ -1,0 +1,65 @@
+{
+  "description": "Example rotating direct-ATS search queries. Copy to templates/search_queries.json and replace <YourCity> with your local cities.",
+  "queries": [
+    {
+      "id": "personio_marketing_regional",
+      "tier": "Mittelstand / SME",
+      "function": "Marketing",
+      "query": "site:jobs.personio.de (\"Working Student\" OR \"Werkstudent\") (\"Marketing\" OR \"Brand\" OR \"Social Media\") (\"<YourCity>\" OR \"Remote\") (\"English\" OR \"International\")"
+    },
+    {
+      "id": "personio_ops_strategy_regional",
+      "tier": "Mittelstand / SME",
+      "function": "Operations & Strategy",
+      "query": "site:jobs.personio.de (\"Working Student\" OR \"Werkstudent\") (\"Operations\" OR \"Strategy\" OR \"Project Management\" OR \"Business Development\") (\"<YourCity>\" OR \"Remote\") (\"English\" OR \"International\")"
+    },
+    {
+      "id": "join_remote_marketing",
+      "tier": "Startup",
+      "function": "Marketing",
+      "query": "site:join.com (\"Working Student\" OR \"Werkstudent\") \"Remote\" (\"Marketing\" OR \"Brand\" OR \"Growth\" OR \"E-Commerce\") \"English\""
+    },
+    {
+      "id": "join_remote_strategy_bd",
+      "tier": "Startup",
+      "function": "Strategy & BD",
+      "query": "site:join.com (\"Working Student\" OR \"Werkstudent\") \"Remote\" (\"Business Development\" OR \"Strategy\" OR \"Operations\") \"English\""
+    },
+    {
+      "id": "greenhouse_remote",
+      "tier": "Startup",
+      "function": "Business General",
+      "query": "site:boards.greenhouse.io (\"Working Student\" OR \"Werkstudent\") (\"Remote\" OR \"<YourCity>\") (\"Operations\" OR \"Marketing\" OR \"Strategy\" OR \"Finance\" OR \"Business\")"
+    },
+    {
+      "id": "lever_remote",
+      "tier": "Startup",
+      "function": "Business General",
+      "query": "site:jobs.lever.co (\"Working Student\" OR \"Werkstudent\") (\"Remote\" OR \"<YourCity>\") (\"Operations\" OR \"Marketing\" OR \"Strategy\" OR \"Business\" OR \"Product\")"
+    },
+    {
+      "id": "ashby_remote",
+      "tier": "Startup",
+      "function": "Business General",
+      "query": "site:jobs.ashbyhq.com (\"Working Student\" OR \"Werkstudent\") (\"Remote\" OR \"<YourCity>\") (\"Operations\" OR \"Marketing\" OR \"Growth\" OR \"Strategy\" OR \"Business\")"
+    },
+    {
+      "id": "smartrecruiters_enterprise",
+      "tier": "Enterprise",
+      "function": "Business General",
+      "query": "site:jobs.smartrecruiters.com (\"Working Student\" OR \"Werkstudent\") (\"<YourCity>\" OR \"Remote\") (\"Marketing\" OR \"Operations\" OR \"Business\" OR \"Strategy\" OR \"Procurement\") \"English\""
+    },
+    {
+      "id": "workday_enterprise",
+      "tier": "Enterprise",
+      "function": "Business General",
+      "query": "site:myworkdayjobs.com (\"Working Student\" OR \"Werkstudent\") (\"<YourCity>\" OR \"Remote\") (\"Marketing\" OR \"Operations\" OR \"Procurement\" OR \"Finance\" OR \"Strategy\") \"English\""
+    },
+    {
+      "id": "softgarden_sme",
+      "tier": "Mittelstand / SME",
+      "function": "Business General",
+      "query": "site:softgarden.io (\"Working Student\" OR \"Werkstudent\") (\"<YourCity>\" OR \"Remote\") (\"Marketing\" OR \"Operations\" OR \"Controlling\" OR \"Project\" OR \"Business\")"
+    }
+  ]
+}
