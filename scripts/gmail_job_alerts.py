@@ -33,8 +33,9 @@ import tracker
 
 MULTI_PORTAL_QUERY = (
     "(from:jobalerts-noreply@linkedin.com "
-    "OR from:jobagent.stepstone.de OR from:stepstone.de "
     "OR from:jobalert.indeed.com OR from:alert@indeed.com OR from:indeedemail.com "
+    "OR from:glassdoor.com OR from:wellfound.com "
+    "OR from:jobagent.stepstone.de OR from:stepstone.de "
     "OR from:workwise.io OR from:xing.com)"
 )
 
@@ -62,10 +63,14 @@ def _detect_portal(sender: str) -> str:
     s = sender.lower()
     if "linkedin" in s:
         return "LinkedIn"
-    if "stepstone" in s:
-        return "StepStone"
     if "indeed" in s:
         return "Indeed"
+    if "glassdoor" in s:
+        return "Glassdoor"
+    if "wellfound" in s:
+        return "Wellfound"
+    if "stepstone" in s:
+        return "StepStone"
     if "workwise" in s:
         return "Workwise"
     if "xing" in s:
@@ -127,48 +132,44 @@ def _parse_linkedin(text: str, email_date: str) -> list[dict[str, str]]:
 def _parse_generic_html_anchors(
     portal: str, raw_html: str, plain_text: str, email_date: str, url_pattern: str
 ) -> list[dict[str, str]]:
-    """Extract job titles and URLs from HTML anchor tags (StepStone, Indeed, Workwise, Xing)."""
+    """Extract job titles and URLs from HTML anchor tags across any role or industry."""
     jobs: list[dict[str, str]] = []
     seen_urls: set[str] = set()
 
-    # Match <a ... href="(url)" ...>(anchor text)</a>
     anchor_rx = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.S | re.I)
     url_rx = re.compile(url_pattern, re.I)
-    role_signal = re.compile(
-        r"(werkstudent|working student|student|marketing|operations|strategy|business|finance|controlling|procurement|project|product|consulting|sales|ai)",
-        re.I,
+    skip_phrases = (
+        "jetzt bewerben",
+        "apply now",
+        "mehr anzeigen",
+        "alle jobs ansehen",
+        "view job",
+        "see all jobs",
+        "view all jobs",
+        "job ansehen",
+        "e-mail-einstellungen",
+        "manage alerts",
+        "email settings",
+        "abbestellen",
+        "unsubscribe",
+        "privacy policy",
+        "help center",
     )
 
     for m in anchor_rx.finditer(raw_html):
         href = html.unescape(m.group(1)).strip()
         if not url_rx.search(href):
             continue
-        clean_href = href.split("?")[0] if portal in {"StepStone", "Workwise", "Xing"} else href
+        clean_href = href.split("?")[0] if portal in {"StepStone", "Workwise", "Xing", "Wellfound"} else href
         if clean_href in seen_urls:
             continue
 
         title = re.sub(r"\s+", " ", _strip_tags(m.group(2))).strip()
-        if len(title) < 8 or len(title) > 140:
+        if len(title) < 6 or len(title) > 140:
             continue
-        if any(
-            skip in title.lower()
-            for skip in (
-                "jetzt bewerben",
-                "apply now",
-                "mehr anzeigen",
-                "alle jobs ansehen",
-                "view job",
-                "job ansehen",
-                "e-mail-einstellungen",
-                "abbestellen",
-                "unsubscribe",
-            )
-        ):
-            continue
-        if not role_signal.search(title):
+        if any(skip in title.lower() for skip in skip_phrases):
             continue
 
-        # Look slightly after the anchor in stripped HTML for Company / Location hints
         after_snippet = _strip_tags(raw_html[m.end() : m.end() + 500])
         after_lines = [
             ln.strip()
@@ -190,7 +191,6 @@ def _parse_generic_html_anchors(
             }
         )
 
-    # Fallback: plain-text URL extraction for Indeed/StepStone if HTML had no matching anchors
     if not jobs and plain_text:
         for m in re.finditer(r"(https?://\S+)", plain_text):
             u = m.group(1).rstrip(").,>")
@@ -199,7 +199,7 @@ def _parse_generic_html_anchors(
             before = plain_text[max(0, m.start() - 220) : m.start()]
             lines = [ln.strip() for ln in before.splitlines() if ln.strip()]
             title = lines[-1] if lines else ""
-            if len(title) >= 8 and role_signal.search(title):
+            if len(title) >= 6 and not any(skip in title.lower() for skip in skip_phrases):
                 seen_urls.add(u)
                 jobs.append(
                     {
@@ -215,8 +215,10 @@ def _parse_generic_html_anchors(
 
 
 PORTAL_URL_PATTERNS = {
+    "Indeed": r"(?:[a-z]{2}\.)?(?:indeed\.com|indeed\.co\.uk|indeed\.de|indeed\.ca|indeed\.com\.au|indeed\.co\.in|indeed\.fr|indeed\.nl)/(?:rc/clk|viewjob|pagead/clk|clk)",
+    "Glassdoor": r"glassdoor\.(?:com|co\.uk|de|ca|fr)/(?:job-listing|partner/jobListing|Job/)",
+    "Wellfound": r"wellfound\.com/jobs/",
     "StepStone": r"(?:click\.)?stepstone\.de/(?:f/a/|stellenangebote|jobs|cmp|click|job)",
-    "Indeed": r"(?:[a-z]{2}\.)?(?:indeed\.com|indeed\.de)/(?:rc/clk|viewjob|pagead/clk|clk)",
     "Workwise": r"workwise\.io/(?:jobs|stellenangebote)",
     "Xing": r"xing\.com/jobs/",
 }

@@ -114,6 +114,14 @@ def inspect_job_url(url: str, timeout: int = 25) -> dict[str, Any]:
         low,
     )
     hours_sample = sorted(set(h.strip() for h in hours_match))[:4]
+    emp_types = sorted(
+        set(
+            re.findall(
+                r"\b(full[- ]time|part[- ]time|working student|werkstudent|internship|contract|hybrid|remote)\b",
+                low,
+            )
+        )
+    )
 
     title_line = ""
     for line in text.splitlines():
@@ -133,6 +141,7 @@ def inspect_job_url(url: str, timeout: int = 25) -> dict[str, Any]:
         "mentions_remote": mentions_remote,
         "english_friendly": english_friendly,
         "requires_native_de": requires_native_de,
+        "employment_type_hints": emp_types,
         "hours_hints": hours_sample,
         "title_hint": title_line,
         "error": res["stderr"][:140] if not res["ok"] else "",

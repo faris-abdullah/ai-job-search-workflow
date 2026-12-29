@@ -23,10 +23,10 @@ If either file is missing or still uses the example placeholder, **STOP and auto
 2. Ask the user in one concise message to provide:
    - **Required:** Their **Base CV** (`.pdf` or `.docx` — attach in chat or drop into `templates/`).
    - **Optional (Recommended):** A **Sample Cover Letter** (`.pdf` or `.docx`) to match their tone and style.
-   - **Hard Filters:** Target role type & hours/week, target start date, base city/postcode & max public-transit commute, remote eligibility, language rules (e.g., English-only vs. bilingual), and any CV sections they want locked **static** (e.g., Projects).
+   - **Hard Filters:** Country/region, target employment type (`Full-Time`, `Internship`, `Graduate`, `Working Student`, `Contract`), target fields/titles, target start date, base city/postcode & max commute, remote eligibility, working languages, and any CV sections they want locked **static** (e.g., Projects).
    - **Sync Preference:** Local Excel (`job_tracker.xlsx`) only, OR live Google Sheets + Google Drive + Gmail integration.
 3. Once the user uploads their CV and replies:
-   - Parse their real CV into `templates/candidate_profile.md` and `templates/candidate_config.json` (zero fabrication).
+   - Parse their real CV into `templates/candidate_profile.md` and `templates/candidate_config.json` (zero fabrication), and customize `templates/search_queries.json` & `templates/target_employers.json` for their country, city, and role type.
    - Briefly show the extracted profile & hard filters for confirmation.
    - Once confirmed, automatically run Step 1–5 below (`"run an update"`).
 
@@ -42,7 +42,7 @@ Whenever I say "run an update", execute these 5 steps in order:
 
 ## Step 1: High-Volume Discovery & Inbox Analysis (Multi-Portal Gmail + Rotating ATS)
 1. If Gmail CLI is connected, run both Gmail analyzers:
-   - **Multi-Portal Job Alerts (LinkedIn, StepStone, Indeed, Workwise, Xing):** `python3 scripts/gmail_job_alerts.py --days 3 --max-emails 25 --dedup local` (or `--dedup sheet` if Google Workspace is configured).
+   - **Multi-Portal Job Alerts (LinkedIn, Indeed, Glassdoor, Wellfound, StepStone, Workwise, Xing):** `python3 scripts/gmail_job_alerts.py --days 3 --max-emails 25 --dedup local` (or `--dedup sheet` if Google Workspace is configured).
    - **Application Replies & Status Updates:** `python3 scripts/gmail_application_analyzer.py --days 14 --source local` (or `--source sheet`; review the dry-run preview and pass `--apply` to safely advance `Status` and append timestamped `Notes`).
 2. Run `python3 scripts/discover_jobs.py --next-queries 8 --poll-ats --dedup local` (or `--dedup sheet`) to poll public ATS feeds and get the next 8 rotated direct-ATS queries from `templates/search_queries.json` (never repeating the same 4 queries back-to-back).
 3. Pre-deduplicate candidate URLs via `python3 scripts/discover_jobs.py --dedup-urls <urls...> --dedup local` BEFORE scraping, and resolve every portal/alert lead to its official direct company career page / ATS URL (portal cap <= 30%).

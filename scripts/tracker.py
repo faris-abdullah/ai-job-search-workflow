@@ -44,7 +44,7 @@ def get_columns() -> list[tuple[str, int]]:
         ("Location", 22),
         ("Work Mode", 13),
         (_load_commute_label(), 30),
-        ("Hours/Week", 13),
+        ("Type / Hours", 16),
         ("Start Date", 18),
         ("Language", 11),
         ("Match Score (1-10)", 18),
@@ -191,7 +191,7 @@ def append_jobs(jobs: list[dict[str, Any]], path: Path = TRACKER_PATH) -> dict[s
             cell.border = THIN_BORDER
             cell.alignment = Alignment(
                 horizontal="center"
-                if header in {"Date Found", "Work Mode", "Hours/Week", "Language", "Match Score (1-10)", "Status"}
+                if header in {"Date Found", "Work Mode", "Type / Hours", "Language", "Match Score (1-10)", "Status"}
                 else "left",
                 vertical="top",
                 wrap_text=True,

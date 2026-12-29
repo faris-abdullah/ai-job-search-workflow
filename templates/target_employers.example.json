@@ -1,32 +1,27 @@
 {
-  "description": "Example direct public ATS company slugs for API polling (SmartRecruiters, Greenhouse, Lever, Arbeitnow). Copy to templates/target_employers.json and customize.",
+  "description": "Optional direct public ATS company slugs for API polling (SmartRecruiters, Greenhouse, Lever). Copy to templates/target_employers.json and customize for your country/target companies.",
   "smartrecruiters": [
-    {"company": "Example Enterprise", "slug": "DeltaElectronics", "tier": "Enterprise"}
+    {"company": "Example Global Enterprise", "slug": "Visa", "tier": "Enterprise"}
   ],
   "greenhouse": [
-    {"company": "N26", "slug": "n26", "tier": "Startup"},
-    {"company": "Celonis", "slug": "celonis", "tier": "Enterprise"},
-    {"company": "Contentful", "slug": "contentful", "tier": "Startup"},
-    {"company": "Personio", "slug": "personio", "tier": "Startup"}
+    {"company": "Stripe", "slug": "stripe", "tier": "Enterprise"},
+    {"company": "Figma", "slug": "figma", "tier": "Startup"},
+    {"company": "Datadog", "slug": "datadog", "tier": "Enterprise"},
+    {"company": "Airbnb", "slug": "airbnb", "tier": "Enterprise"}
   ],
   "lever": [
-    {"company": "Moss", "slug": "getmoss", "tier": "Startup"}
+    {"company": "Spotify", "slug": "spotify", "tier": "Enterprise"}
   ],
-  "arbeitnow_enabled": true,
+  "arbeitnow_enabled": false,
   "location_keywords": [
-    "remote", "homeoffice", "home office", "germany", "deutschland", "berlin", "munich", "stuttgart"
+    "remote", "hybrid", "united states", "united kingdom", "canada", "germany", "europe"
   ],
-  "role_keywords": [
-    "working student", "werkstudent", "werkstudentin", "student assistant"
-  ],
+  "role_keywords": [],
   "business_keywords": [
-    "marketing", "brand", "growth", "content", "operations", "ops", "business",
-    "strategy", "consulting", "finance", "controlling", "procurement",
-    "project management", "product management", "sales", "ai", "analytics"
+    "operations", "marketing", "product", "strategy", "analytics", "finance",
+    "business", "growth", "project", "consulting", "software", "data"
   ],
   "exclude_title_keywords": [
-    "software engineer", "backend", "frontend", "fullstack", "devops",
-    "embedded", "firmware", "hardware", "mechanical", "electrical",
-    "warehouse", "lager", "duales studium", "ausbildung", "thesis"
+    "director", "vp ", "vice president", "chief ", "principal", "staff "
   ]
 }

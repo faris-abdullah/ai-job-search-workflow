@@ -1,65 +1,65 @@
 {
-  "description": "Example rotating direct-ATS search queries. Copy to templates/search_queries.json and replace <YourCity> with your local cities.",
+  "description": "Global rotating direct-ATS search queries. Replace <YourRole>, <YourField>, <YourCity>, and <YourCountry> with your own targets (or let the AI agent customize them automatically on first run).",
   "queries": [
     {
-      "id": "personio_marketing_regional",
-      "tier": "Mittelstand / SME",
-      "function": "Marketing",
-      "query": "site:jobs.personio.de (\"Working Student\" OR \"Werkstudent\") (\"Marketing\" OR \"Brand\" OR \"Social Media\") (\"<YourCity>\" OR \"Remote\") (\"English\" OR \"International\")"
-    },
-    {
-      "id": "personio_ops_strategy_regional",
-      "tier": "Mittelstand / SME",
-      "function": "Operations & Strategy",
-      "query": "site:jobs.personio.de (\"Working Student\" OR \"Werkstudent\") (\"Operations\" OR \"Strategy\" OR \"Project Management\" OR \"Business Development\") (\"<YourCity>\" OR \"Remote\") (\"English\" OR \"International\")"
-    },
-    {
-      "id": "join_remote_marketing",
+      "id": "greenhouse_global_remote",
       "tier": "Startup",
-      "function": "Marketing",
-      "query": "site:join.com (\"Working Student\" OR \"Werkstudent\") \"Remote\" (\"Marketing\" OR \"Brand\" OR \"Growth\" OR \"E-Commerce\") \"English\""
+      "function": "Target Field",
+      "query": "site:boards.greenhouse.io \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Product\" OR \"Marketing\" OR \"Engineering\") (\"Remote\" OR \"<YourCity>\" OR \"<YourCountry>\")"
     },
     {
-      "id": "join_remote_strategy_bd",
+      "id": "lever_global_remote",
       "tier": "Startup",
-      "function": "Strategy & BD",
-      "query": "site:join.com (\"Working Student\" OR \"Werkstudent\") \"Remote\" (\"Business Development\" OR \"Strategy\" OR \"Operations\") \"English\""
+      "function": "Target Field",
+      "query": "site:jobs.lever.co \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Product\" OR \"Marketing\" OR \"Strategy\") (\"Remote\" OR \"<YourCity>\" OR \"<YourCountry>\")"
     },
     {
-      "id": "greenhouse_remote",
+      "id": "ashby_global_remote",
       "tier": "Startup",
-      "function": "Business General",
-      "query": "site:boards.greenhouse.io (\"Working Student\" OR \"Werkstudent\") (\"Remote\" OR \"<YourCity>\") (\"Operations\" OR \"Marketing\" OR \"Strategy\" OR \"Finance\" OR \"Business\")"
+      "function": "Target Field",
+      "query": "site:jobs.ashbyhq.com \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Growth\" OR \"Product\" OR \"Strategy\") (\"Remote\" OR \"<YourCity>\" OR \"<YourCountry>\")"
     },
     {
-      "id": "lever_remote",
-      "tier": "Startup",
-      "function": "Business General",
-      "query": "site:jobs.lever.co (\"Working Student\" OR \"Werkstudent\") (\"Remote\" OR \"<YourCity>\") (\"Operations\" OR \"Marketing\" OR \"Strategy\" OR \"Business\" OR \"Product\")"
-    },
-    {
-      "id": "ashby_remote",
-      "tier": "Startup",
-      "function": "Business General",
-      "query": "site:jobs.ashbyhq.com (\"Working Student\" OR \"Werkstudent\") (\"Remote\" OR \"<YourCity>\") (\"Operations\" OR \"Marketing\" OR \"Growth\" OR \"Strategy\" OR \"Business\")"
-    },
-    {
-      "id": "smartrecruiters_enterprise",
+      "id": "workday_global_enterprise",
       "tier": "Enterprise",
-      "function": "Business General",
-      "query": "site:jobs.smartrecruiters.com (\"Working Student\" OR \"Werkstudent\") (\"<YourCity>\" OR \"Remote\") (\"Marketing\" OR \"Operations\" OR \"Business\" OR \"Strategy\" OR \"Procurement\") \"English\""
+      "function": "Target Field",
+      "query": "site:myworkdayjobs.com \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Finance\" OR \"Marketing\" OR \"Strategy\") (\"<YourCity>\" OR \"Remote\") \"<YourCountry>\""
     },
     {
-      "id": "workday_enterprise",
+      "id": "smartrecruiters_global_enterprise",
       "tier": "Enterprise",
-      "function": "Business General",
-      "query": "site:myworkdayjobs.com (\"Working Student\" OR \"Werkstudent\") (\"<YourCity>\" OR \"Remote\") (\"Marketing\" OR \"Operations\" OR \"Procurement\" OR \"Finance\" OR \"Strategy\") \"English\""
+      "function": "Target Field",
+      "query": "site:jobs.smartrecruiters.com \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Marketing\" OR \"Strategy\" OR \"Analytics\") (\"<YourCity>\" OR \"Remote\") \"<YourCountry>\""
     },
     {
-      "id": "softgarden_sme",
+      "id": "workable_global_sme",
       "tier": "Mittelstand / SME",
-      "function": "Business General",
-      "query": "site:softgarden.io (\"Working Student\" OR \"Werkstudent\") (\"<YourCity>\" OR \"Remote\") (\"Marketing\" OR \"Operations\" OR \"Controlling\" OR \"Project\" OR \"Business\")"
+      "function": "Target Field",
+      "query": "site:apply.workable.com \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Marketing\" OR \"Business\") (\"<YourCity>\" OR \"Remote\")"
+    },
+    {
+      "id": "recruitee_global_startup",
+      "tier": "Startup",
+      "function": "Target Field",
+      "query": "site:recruitee.com \"<YourRole>\" (\"<YourField>\" OR \"Operations\" OR \"Marketing\" OR \"Product\" OR \"Strategy\") (\"<YourCity>\" OR \"Remote\")"
+    },
+    {
+      "id": "linkedin_public_global",
+      "tier": "Enterprise",
+      "function": "Target Field",
+      "query": "site:linkedin.com/jobs/view \"<YourRole>\" \"<YourField>\" (\"<YourCity>\" OR \"Remote\") \"<YourCountry>\""
+    },
+    {
+      "id": "eu_dach_personio_optional",
+      "tier": "Mittelstand / SME",
+      "function": "EU / DACH Regional",
+      "query": "site:jobs.personio.de \"<YourRole>\" \"<YourField>\" (\"<YourCity>\" OR \"Remote\")"
+    },
+    {
+      "id": "eu_dach_join_optional",
+      "tier": "Startup",
+      "function": "EU / DACH Regional",
+      "query": "site:join.com \"<YourRole>\" \"<YourField>\" (\"<YourCity>\" OR \"Remote\")"
     }
   ]
 }

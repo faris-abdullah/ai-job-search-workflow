@@ -13,14 +13,16 @@ Every update run should cover **all three company tiers** within your commute li
 3. **Tier 3 — Startups & Scale-ups (`Startup`):** Local startups AND 100% remote startups/scale-ups nationwide.
 
 ### Recommended Direct-ATS Search Patterns
-- `site:jobs.personio.de ("Working Student" OR "Werkstudent") ("English" OR "International") ("<YourCity>" OR "Remote")`
-- `site:join.com ("Working Student" OR "Werkstudent") ("Remote" OR "<YourCity>")`
-- `site:boards.greenhouse.io OR site:jobs.lever.co OR site:jobs.smartrecruiters.com ("Working Student" OR "Werkstudent") ("Remote" OR "<YourCity>")`
-- `site:*.wd3.myworkdayjobs.com ("Working Student" OR "Werkstudent") ("<YourCity>" OR "Remote")`
+- `site:boards.greenhouse.io "<YourRole>" "<YourField>" ("<YourCity>" OR "Remote")`
+- `site:jobs.lever.co "<YourRole>" "<YourField>" ("<YourCity>" OR "Remote")`
+- `site:jobs.ashbyhq.com "<YourRole>" "<YourField>" ("<YourCity>" OR "Remote")`
+- `site:myworkdayjobs.com "<YourRole>" "<YourField>" ("<YourCity>" OR "Remote")`
+- `site:jobs.smartrecruiters.com "<YourRole>" "<YourField>" ("<YourCity>" OR "Remote")`
+- Regional EU/DACH optional boards: `site:jobs.personio.de`, `site:join.com`, `site:softgarden.io`
 
 ## 3. Language & Working Environment Filter
 - Follow the language preferences defined in `templates/candidate_profile.md`.
-- Label the `Language` column clearly (e.g., `EN`, `EN + DE`, `DE`).
+- Label the `Language` column clearly (e.g., `EN`, `EN + DE`, `EN + FR`, `ES`).
 
 ## 4. Zero-Fabrication Guardrail
 - Never invent job titles, employers, grades, degrees, metrics, or skills not present in `templates/candidate_profile.md`.
@@ -38,7 +40,7 @@ Every update run should cover **all three company tiers** within your commute li
 4. `Location`
 5. `Work Mode`
 6. `Est. Commute / Transit` *(customizable via `candidate_config.json`)*
-7. `Hours/Week`
+7. `Type / Hours` *(e.g., `Full-time`, `Internship`, `15–20h`, `Contract`)*
 8. `Start Date`
 9. `Language`
 10. `Match Score (1-10)`
@@ -56,11 +58,11 @@ Every update run should cover **all three company tiers** within your commute li
 - **Security Scope:** Restrict scraping strictly to trusted public company career pages and ATS domains.
 
 ## 8. Gmail Intelligence Pipeline (Multi-Portal Alerts + Application Replies)
-- **Multi-Portal Job Alert Ingestion (`scripts/gmail_job_alerts.py`):** Query recent job alert emails from **LinkedIn**, **StepStone**, **Indeed**, **Workwise**, and **Xing**, extract `(Portal, Title, Company, Location, URL)`, auto-deduplicate against your tracker, resolve every promising candidate to its official direct ATS URL, and verify live status with `scripts/blood_scraper.py`.
+- **Multi-Portal Job Alert Ingestion (`scripts/gmail_job_alerts.py`):** Query recent job alert emails from **LinkedIn**, **Indeed** (global), **Glassdoor**, **Wellfound**, **StepStone**, **Workwise**, and **Xing**, extract `(Portal, Title, Company, Location, URL)`, auto-deduplicate against your tracker, resolve every promising candidate to its official direct ATS URL, and verify live status with `scripts/blood_scraper.py`.
 - **Application Reply & Status Analyzer (`scripts/gmail_application_analyzer.py`):** Scan Gmail for application confirmations, interview invites, assessments, offers, and rejections (EN + DE). Match against tracked companies and safely advance `Status` (never downgrading higher statuses) while appending timestamped email notes.
 
 ## 9. High-Volume Rotating Discovery & Pre-Fetch Deduplication
 - **Rotating Query Bank (`scripts/discover_jobs.py --next-queries 8`):** Rotate through `templates/search_queries.json` so consecutive runs never repeat the same top-5 search results.
-- **Direct Public ATS Polling (`scripts/discover_jobs.py --poll-ats`):** Poll `templates/target_employers.json` (SmartRecruiters, Greenhouse, Lever, Arbeitnow) for 100% live direct-company postings.
+- **Direct Public ATS Polling (`scripts/discover_jobs.py --poll-ats`):** Poll `templates/target_employers.json` (SmartRecruiters, Greenhouse, Lever, and optional Arbeitnow) for 100% live direct-company postings.
 - **Pre-Fetch Deduplication:** Filter candidate URLs against existing tracker keys before scraping/browsing.
 - **Full `.docx` Generation Mode:** Generate a combined copy-paste Word `.docx` for **every** newly discovered qualifying role scoring **>= 7/10**.

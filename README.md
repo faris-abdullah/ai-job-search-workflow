@@ -1,6 +1,6 @@
 # AI Job Search & Application Automation Workflow
 
-An open-source, AI-agent-ready job search pipeline that discovers new roles from **LinkedIn Job Alerts (via Gmail)** and direct company career pages, verifies live Apply buttons in parallel with **[Blood Browser](https://github.com/context-dot-dev/blood-browser)**, generates **Canva-ready copy-paste Word (`.docx`) application bundles** (tailored CV + Cover Letter in one document), and syncs everything in real time to **Google Sheets + Google Drive** (or a **local Excel tracker** with zero cloud setup).
+An open-source, **worldwide, role-agnostic** AI-agent job search pipeline (works for **Full-Time, Graduate, Internship, Working Student, Contract, or Remote** roles in any country) that discovers new roles from **Multi-Portal Gmail Job Alerts** and direct company career pages, verifies live Apply buttons in parallel with **[Blood Browser](https://github.com/context-dot-dev/blood-browser)**, generates **Canva-ready copy-paste Word (`.docx`) application bundles** (tailored CV + Cover Letter in one document), and syncs everything in real time to **Google Sheets + Google Drive** (or a **local Excel tracker** with zero cloud setup).
 
 ---
 
@@ -8,7 +8,7 @@ An open-source, AI-agent-ready job search pipeline that discovers new roles from
 
 ```mermaid
 flowchart LR
-    A[Gmail LinkedIn Alerts<br/>+ Direct ATS Search] --> B[scripts/gmail_linkedin_alerts.py<br/>Extract & Deduplicate]
+    A[Gmail Job Alerts<br/>+ Rotating Direct ATS Search] --> B[scripts/gmail_job_alerts.py<br/>Extract & Deduplicate]
     B --> C[scripts/blood_scraper.py<br/>Parallel Live ATS Verification]
     C --> D{Match Score >= 7?}
     D -- Yes --> E[scripts/generate_combined_doc.py<br/>Combined CV + Cover Letter .docx]
@@ -26,8 +26,8 @@ flowchart LR
 
 ## Key Features
 
-- **Multi-Portal Gmail Job Alerts (`scripts/gmail_job_alerts.py`):** Reads daily job alert emails from **LinkedIn**, **StepStone**, **Indeed**, **Workwise**, and **Xing**, parses `(Portal, Title, Company, Location, URL)`, and deduplicates automatically against your live Google Sheet or local `job_tracker.xlsx`.
-- **High-Volume Rotating ATS Discovery (`scripts/discover_jobs.py`):** Rotates cleanly through a 30-query direct-ATS bank (`templates/search_queries.json`) so consecutive runs never repeat the same top-5 search results, polls public ATS APIs (`SmartRecruiters`, `Greenhouse`, `Lever`, `Arbeitnow`), and pre-deduplicates candidate URLs **before** scraping.
+- **Global Multi-Portal Gmail Job Alerts (`scripts/gmail_job_alerts.py`):** Reads daily job alert emails from **LinkedIn**, **Indeed** (all country domains), **Glassdoor**, **Wellfound**, **StepStone**, **Workwise**, and **Xing**, parses `(Portal, Title, Company, Location, URL)`, and deduplicates automatically against your live Google Sheet or local `job_tracker.xlsx`.
+- **High-Volume Rotating ATS Discovery (`scripts/discover_jobs.py`):** Rotates cleanly through customizable direct-ATS queries (`templates/search_queries.json`) so consecutive runs never repeat the same top-5 search results, polls public ATS APIs (`Greenhouse`, `Lever`, `SmartRecruiters`, plus optional `Arbeitnow`), and pre-deduplicates candidate URLs **before** scraping.
 - **Gmail Application Reply & Status Analyzer (`scripts/gmail_application_analyzer.py`):** Scans Gmail (EN + DE) for application confirmations, interview invitations, assessments, offers, and rejections; matches them against tracked companies; and safely advances `Status` & appends timestamped `Notes` (dry-run by default; pass `--apply` to write, never downgrading higher statuses).
 - **Fast Parallel Live ATS Verification (`scripts/blood_scraper.py`):** Uses [Blood Browser](https://github.com/context-dot-dev/blood-browser) to check Workday, SmartRecruiters, Personio, Join.com, Greenhouse, Lever, Ashby, and direct corporate career sites in `0.5s–3s` per URL—filtering out expired postings and detecting remote/hours/language signals before you waste time applying.
 - **Copy-Paste Canva-Ready `.docx` Generator (`scripts/generate_combined_doc.py`):** Outputs **one clean Word document** per qualifying role (`Match Score >= 7`) with a page break separating the **Tailored CV** and **Tailored Cover Letter**. Keep chosen sections (e.g., Projects) **static** via `templates/candidate_config.json` while tailoring Summary, Education, Experience, and Skills per JD.
