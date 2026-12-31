@@ -1,6 +1,12 @@
 # AI Job Search & Application Automation Workflow
 
+[![CI](https://github.com/faris-abdullah/ai-job-search-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/faris-abdullah/ai-job-search-workflow/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+
 An open-source, **worldwide, role-agnostic** AI-agent job search pipeline (works for **Full-Time, Graduate, Internship, Working Student, Contract, or Remote** roles in any country) that discovers new roles from **Multi-Portal Gmail Job Alerts** and direct company career pages, verifies live Apply buttons in parallel with **[Blood Browser](https://github.com/context-dot-dev/blood-browser)**, generates **Canva-ready copy-paste Word (`.docx`) application bundles** (tailored CV + Cover Letter in one document), and syncs everything in real time to **Google Sheets + Google Drive** (with an automatic local `job_tracker.xlsx` backup).
+
+> **Pipeline Highlights:** Verifies live ATS career pages in **0.5s–3s per URL**, deduplicates across **7 global job portals** (EN + DE), guards against status downgrades with **dry-run-first reply analysis**, and enforces **zero-fabrication** CV/Cover Letter tailoring.
 
 ---
 
@@ -31,6 +37,48 @@ flowchart LR
 - **Copy-Paste Canva-Ready `.docx` Generator (`scripts/generate_combined_doc.py`):** Outputs **one clean Word document** per qualifying role (`Match Score >= 7`) with a page break separating the **Tailored CV** and **Tailored Cover Letter**. Keep chosen sections (e.g., Projects) **static** via `templates/candidate_config.json` while tailoring Summary, Education, Experience, and Skills per JD.
 - **Fixed Real-Time Google Sheets & Drive Sync (`scripts/sync_google_workspace.py`):** Automatically uploads every `.docx` to Google Drive and appends new rows to your live Google Sheet with **3-attempt exponential backoff auto-retry**—never overwriting your manual `Status` or `Notes` edits, while keeping `job_tracker.xlsx` updated as a local mirror.
 - **Zero-Fabrication Guardrail & Agent Prompt (`AGENT_PROMPT.md`):** Drop `AGENT_PROMPT.md` into Antigravity, Claude Code, Codex, or Cursor and simply say `"run an update"` (or put it on a daily schedule).
+
+---
+
+## Sample Output Previews
+
+### 1. Live Google Sheets Master Tracker *(Company Names, URLs & Personal Notes Redacted)*
+
+**Columns A–K** — Date Found, Company *(redacted)*, Role Title, Location, Work Mode, Transit, Hours/Week, Start Date, Language, Match Score (`1–10`), and verified Job URL *(redacted)*:
+
+![Live Google Sheets Job Tracker Overview (Columns A-K)](./docs/tracker_preview_overview.png)
+
+**Columns L–Q** — Google Drive `.docx` link *(redacted)*, Combined CV + Cover Letter bundle status, Application Status (`Ready to Apply` / `Review Needed` / `Applied` / `Interview`), Verification Notes *(redacted)*, Company Size / Tier, and Source Verified (`Direct Company Site` vs. `Portal`):
+
+![Live Google Sheets Job Tracker Verification and Status (Columns L-Q)](./docs/tracker_preview_verification.png)
+
+### 2. Recruiter Reply Analyzer (`--dry-run` Preview)
+
+```text
+$ python3 scripts/gmail_application_analyzer.py --days 14 --source sheet
+[DRY-RUN] Scanned 28 recruiter emails (EN + DE) | 3 matched tracked roles:
+
+  Row 12 | Acme Cloud GmbH       | Applied -> Interview | "Einladung zum Kennenlerngespräch" (2026-12-27)
+  Row 19 | Northwind Analytics   | Ready to Apply -> Applied | "Thank you for applying" (2026-12-26)
+  Row  7 | Contoso Robotics AG   | Interview (UNCHANGED — blocked downgrade to Applied)
+
+Run again with `--apply` to write safe status updates and timestamped notes.
+```
+
+### 3. Canva-Ready Combined `.docx` Structure
+
+```text
+applications/2026-12-28_Company_Role_Title/Combined_CV_CoverLetter.docx
+├── Section 1: Tailored CV (table-free, clean headings for 1-click Canva copy-paste)
+│   ├── Header & Contact
+│   ├── Tailored Professional Summary (JD-aligned, zero fabrication)
+│   ├── Education & Relevant Coursework
+│   ├── Tailored Experience Bullets
+│   ├── Static Projects & Additional Info (loaded from templates/candidate_config.json)
+│   └── Skills & Languages
+├── ─── Page Break ───
+└── Section 2: Tailored Cover Letter (matched to your base letter tone & structure)
+```
 
 ---
 
@@ -80,6 +128,12 @@ From then on, whenever you want a fresh run, just type:
 run an update
 ```
 
+### 5. Run Automated Tests
+```bash
+python3 -m pip install pytest
+python3 -m pytest -v
+```
+
 ---
 
 ## Repository Layout
@@ -93,21 +147,31 @@ ai-job-search-workflow/
 ├── LICENSE                              # MIT License
 ├── requirements.txt                     # openpyxl, python-docx
 ├── .gitignore                           # Protects all personal CVs, configs, and trackers
+├── .github/workflows/ci.yml             # Automated pytest CI workflow
+├── docs/
+│   ├── tracker_preview_overview.png     # Redacted Google Sheets preview (Columns A-K)
+│   └── tracker_preview_verification.png # Redacted Google Sheets preview (Columns L-Q)
 ├── applications/                        # Generated per-job folders (gitignored)
 ├── templates/
 │   ├── candidate_profile.example.md     # Copy -> candidate_profile.md (gitignored)
 │   ├── candidate_config.example.json    # Copy -> candidate_config.json (gitignored)
+│   ├── search_queries.example.json      # Rotating direct-ATS search queries template
+│   ├── target_employers.example.json    # Target employer watchlist template
 │   ├── workspace_config.example.json    # Copy -> workspace_config.json (gitignored)
 │   └── workflow_rules.md                # Portal cap, 3 company tiers, live check rules
-└── scripts/
-    ├── setup.py                         # One-command workspace bootstrapper
-    ├── blood_scraper.py                 # Parallel Blood Browser ATS verifier
-    ├── gmail_linkedin_alerts.py         # LinkedIn Job Alerts email parser & deduplicator
-    ├── gmail_application_analyzer.py    # Recruiter reply & status tracker (EN/DE, dry-run/apply)
-    ├── generate_combined_doc.py         # Copy-paste Canva-ready CV + Cover Letter .docx
-    ├── tracker.py                       # Styled local job_tracker.xlsx manager
-    ├── sync_google_workspace.py         # Google Drive + Sheets sync (3x auto-retry)
-    └── run_batch_example.py             # Runnable end-to-end demo script
+├── scripts/
+│   ├── setup.py                         # One-command workspace bootstrapper
+│   ├── discover_jobs.py                 # Rotating direct-ATS & public API job discovery
+│   ├── blood_scraper.py                 # Parallel Blood Browser ATS verifier
+│   ├── gmail_job_alerts.py              # Multi-portal Gmail job alerts parser & deduplicator
+│   ├── gmail_linkedin_alerts.py         # LinkedIn Job Alerts email parser & deduplicator
+│   ├── gmail_application_analyzer.py    # Recruiter reply & status tracker (EN/DE, dry-run/apply)
+│   ├── generate_combined_doc.py         # Copy-paste Canva-ready CV + Cover Letter .docx
+│   ├── tracker.py                       # Styled local job_tracker.xlsx manager
+│   ├── sync_google_workspace.py         # Google Drive + Sheets sync (3x auto-retry)
+│   └── run_batch_example.py             # Runnable end-to-end demo script
+└── tests/
+    └── test_pipeline.py                 # Offline pytest suite (parsers, status safety, tracker dedup)
 ```
 
 ---
